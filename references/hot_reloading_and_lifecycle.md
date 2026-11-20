@@ -3,7 +3,7 @@
 This document provides a detailed reference for the module lifecycle, process startup phases, and the **Hot Reloading subsystem** introduced in LibXposed API 102.
 
 > [!NOTE]
-> **Source**: All lifecycle callback signatures and semantics are sourced from `XposedModuleInterface.java` in the [libxposed/api](https://github.com/libxposed/api) repository. Hot reload result statuses from `HotReloadResult.java` and `HookedTarget.java` in [libxposed/service](https://github.com/libxposed/service). Verified against LSPosed 2.2.0-it (API 102, version code 7866).
+> **Source**: All lifecycle callback signatures, interfaces, and semantics are sourced directly from the official [LibXposed API Documentation](https://libxposed.github.io/api/) and `XposedModuleInterface.java` in the [libxposed/api](https://github.com/libxposed/api) repository. Hot reload result statuses from `HotReloadResult.java` and `HookedTarget.java` in [libxposed/service](https://github.com/libxposed/service). Verified against LSPosed 2.2.0-it (API 102, version code 7866).
 
 ---
 
@@ -131,6 +131,13 @@ sequenceDiagram
 Hot reload can be triggered in two ways:
 1. **Service-triggered**: Module app calls `XposedService.hotReloadModule(target, data, callback)`.
 2. **Auto-triggered on APK update**: If `autoHotReload=true` in `module.prop`, but the old module's `onHotReloading` must still return `true` to proceed.
+
+### Critical Requirement: Exactly One Java Entry Class
+> [!IMPORTANT]
+> **Single Entry Class Constraint**: Per the official LibXposed API documentation:
+> * Hot reload is supported **only for modules that declare exactly one Java entry class** in `java_init.list`.
+> * Modules with zero or multiple Java entry classes are **not hot-reloadable** (the framework will report `UNSUPPORTED`).
+> * The API does not mandate how frameworks stage code or native libraries across generations.
 
 ### Hot Reload Serialization
 Per the source javadoc:

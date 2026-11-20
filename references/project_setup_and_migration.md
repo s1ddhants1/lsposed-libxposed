@@ -150,11 +150,11 @@ exceptionMode=protective
 Fully qualified class names extending `XposedModule` (one per line):
 ```text
 com.example.mymodule.ModuleMain
-com.example.mymodule.SystemHookEntry
 ```
 
 > [!IMPORTANT]
-> Per the wiki: "Java entry should now implement `io.github.libxposed.api.XposedModule`. Note that `XposedModule` no longer receives `XposedInterface` and `ModuleLoadedParam` in its constructor; the framework calls `attachFramework(XposedInterface)` automatically."
+> * **Hot Reloading Constraint**: Per the official LibXposed API documentation, hot reload is supported **only for modules that declare exactly one Java entry class** in `java_init.list`. Modules with zero or multiple Java entry classes are **not hot-reloadable**.
+> * Java entry classes must extend `io.github.libxposed.api.XposedModule`. `XposedModule` no longer receives `XposedInterface` in its constructor; the framework calls `attachFramework(XposedInterface, Runnable)` automatically.
 
 ### 2.3 `native_init.list` (Optional for C++ native hooks)
 Names of native `.so` libraries containing `native_init`:
@@ -168,6 +168,12 @@ Default target application packages to hook (one per line):
 com.android.settings
 com.target.application
 ```
+
+> [!IMPORTANT]
+> **Target Scope & System Server Resolution Rules**:
+> * **Process-Wide Callback Dispatch**: The framework injects the module into all regular processes declared by packages in `scope.list`. Once injected, **every loaded package in that process triggers callbacks**. Modules should always verify `param.getPackageName()` and `param.getProcessName()`, and call `detach()` if running inside an unneeded process.
+> * **System Server (`system` vs `android`)**: Components declared with `android:process="system"` inside `android:sharedUserId="android.uid.system"` packages (e.g. `com.android.providers.settings`) run inside `system_server`. Adding `com.android.providers.settings` to `scope.list` **has no effect**. You must declare the special virtual package **`system`** in `scope.list` to hook `system_server`, and then wait for the package loading event inside `system_server`.
+> * The **`android`** package is still a valid scope target because some system components declare `android:process=":ui"` (running outside system server).
 
 ---
 

@@ -25,17 +25,21 @@ This index provides a complete, exhaustive catalog of all technical reference do
 * **1. Core Architecture Overview**: Differences between legacy XposedBridge and modern LibXposed API 101/102+.
 * **2. API Level Matrix & Capabilities**: API constants (`API_101`, `API_102`, `LIB_API`), framework property bitmask (`PROP_CAP_SYSTEM`, `PROP_CAP_REMOTE`, `PROP_RT_API_PROTECTION`), runtime query methods.
 * **3. The Interceptor Chain Hooking Model**: OkHttp-style interceptor execution pipeline.
-  * **3.1 `XposedInterface.Hooker` & `Chain` Interfaces**: Parameter access (`getArg`, `getArgs`), instance reference (`thisObject`), chain progression (`proceed()`, `proceed(Object[])`).
+  * **3.1 `XposedInterface.Hooker` & `Chain` Interfaces**: Parameter access (`getArg`, `getArgs`), instance reference (`thisObject`), chain progression (`proceed()`, `proceed(Object[])`, receiver change `proceedWith(Object)`).
   * **3.2 Constructor Hooking Rules**: Return value constraints (constructors MUST return `null`/`Unit`), execution order.
   * **3.3 Hook Priorities**: `PRIORITY_HIGHEST` (`Integer.MAX_VALUE`), `PRIORITY_DEFAULT` (50), `PRIORITY_LOWEST` (`Integer.MIN_VALUE`).
-  * **3.4 Exception Handling Modes (`ExceptionMode`)**: `PROTECTIVE` (swallows exceptions, logs errors, preserves host stability) vs `PASSTHROUGH` (rethrows exceptions to host app).
-  * **3.5 Replacing & Detaching Hooks**: `setId(String)`, `HookHandle`, `detach()`.
-* **4. Invoker Subsystem**:
-  * **4.1 `Invoker<T, U>`**: Original unhooked execution (`Invoker.Type.ORIGIN`), special non-virtual invocation (`invokeSpecial`).
-  * **4.2 `CtorInvoker<T>`**: Constructor invocation without hooks (`newInstanceSpecial`).
-* **5. Runtime Method Deoptimization**: `deoptimize(Executable)` — bypassing JIT/AOT inlining on Android ART.
-* **6. Static Initializer Hooking (`<clinit>`)**: `hookClassInitializer(Class<?>)` semantics and caveats.
-* **7. Logging Subsystem**: `log(int priority, String tag, String msg, Throwable tr)`.
+  * **3.4 Exception Handling Modes (`ExceptionMode`)**: `DEFAULT`, `PROTECTIVE` (swallows exceptions, logs errors, preserves host stability) vs `PASSTHROUGH` (rethrows exceptions to host app).
+  * **3.5 Replacing & Detaching Hooks**: `setId(String)`, `HookHandle.replaceHook()`, `detach()`.
+* **4. `HookBuilder` & Hook Configuration**: Fluent builder, priority, exception mode, hook ID, `intercept(Hooker)`.
+* **5. Invoker Subsystem**:
+  * **5.1 `Invoker<T, U>`**: Original unhooked execution (`Invoker.Type.ORIGIN`), partial chain execution (`Invoker.Type.Chain`), special non-virtual invocation (`invokeSpecial`).
+  * **5.2 `CtorInvoker<T>`**: Constructor invocation without hooks (`newInstanceSpecial`).
+* **6. Runtime Method Deoptimization**: `deoptimize(Executable)` — bypassing JIT/AOT inlining on Android ART.
+* **7. Static Initializer Hooking (`<clinit>`)**: `hookClassInitializer(Class<?>)` semantics and caveats.
+* **8. Detach API**: `XposedInterfaceWrapper.detach()` for terminating lifecycle callbacks in filtered processes.
+* **9. Logging Subsystem**: `log(int priority, String tag, String msg, Throwable tr)`.
+* **10. Framework Error Handling Subsystem**: `XposedFrameworkError`, `HookFailedError` (fatal framework bug design notes).
+* **11. Target Scope & System Server Resolution Rules**: Process filtering, `system` virtual package vs `android` package scope.
 
 ### 2.2 [Lifecycle & Hot Reloading Architecture](./hot_reloading_and_lifecycle.md)
 * **1. Module Initialization Lifecycle**: Process startup flow chart (Zygisk -> LSPlant -> `onModuleLoaded` -> `onPackageReady`).

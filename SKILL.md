@@ -67,7 +67,10 @@ Use this table to immediately jump to the correct technical reference, key class
 | **Write Remote Preferences (UI)** | [service_and_ipc.md](./references/service_and_ipc.md#5-module-app-integration-guide) | `XposedServiceHelper`, `XposedProvider`, `.edit()` | [service_ui_app](./examples/service_ui_app/) |
 | **Request dynamic scope elevation**| [service_and_ipc.md](./references/service_and_ipc.md#7-dynamic-scope-management) | `XposedService.requestScope(pkg, callback)` | [service_ui_app](./examples/service_ui_app/) |
 | **Live Hot Reloading (API 102)** | [hot_reloading_and_lifecycle.md](./references/hot_reloading_and_lifecycle.md#2-hot-reloading-architecture-api-102) | `onHotReloading`, `onHotReloaded`, `Bundle` | [kotlin_modern_module](./examples/kotlin_modern_module/) |
-| **Hook system_server / OS services**| [hot_reloading_and_lifecycle.md](./references/hot_reloading_and_lifecycle.md#4-onsystemserverstartingsystemserverstartingparam-param) | `onSystemServerStarting(param)` | [hot_reloading_and_lifecycle.md](./references/hot_reloading_and_lifecycle.md) |
+| **Hook system_server / OS services**| [hot_reloading_and_lifecycle.md](./references/hot_reloading_and_lifecycle.md#4-onsystemserverstartingsystemserverstartingparam-param) | `onSystemServerStarting(param)`, `system` virtual package | [hot_reloading_and_lifecycle.md](./references/hot_reloading_and_lifecycle.md) |
+| **Stop callbacks in filtered process**| [modern_libxposed_api.md](./references/modern_libxposed_api.md#8-detach-api-xposedinterfacewrapperdetach) | `detach()` | [modern_libxposed_api.md](./references/modern_libxposed_api.md) |
+| **Handle fatal framework hook bugs**| [modern_libxposed_api.md](./references/modern_libxposed_api.md#10-framework-error-handling-subsystem-iogithublibxposedapierror) | `HookFailedError`, `XposedFrameworkError` | [modern_libxposed_api.md](./references/modern_libxposed_api.md) |
+| **Configure System Server vs app scope**| [modern_libxposed_api.md](./references/modern_libxposed_api.md#11-target-scope--system-server-resolution-rules) | `system`, `android`, `scope.list` | [project_setup_and_migration.md](./references/project_setup_and_migration.md) |
 | **Native C/C++ Hooking (NDK)** | [native_hooking.md](./references/native_hooking.md#1-native-hooking-architecture) | `NativeAPIEntries`, `native_init`, `on_library_loaded` | [native_hook_module](./examples/native_hook_module/) |
 | **Obfuscated target matching** | [helper_and_matcher_dsl.md](./references/helper_and_matcher_dsl.md#8-high-speed-reflector-engine) | `Reflector`, `@DexAnalysis`, `DexParser` | [helper_and_matcher_dsl.md](./references/helper_and_matcher_dsl.md) |
 | **Migrate legacy XposedBridge** | [project_setup_and_migration.md](./references/project_setup_and_migration.md#7-migration-guide-legacy-xposedbridge-to-modern-libxposed) | Legacy Translation Matrix | [project_setup_and_migration.md](./references/project_setup_and_migration.md) |
@@ -359,7 +362,8 @@ When encountering compilation failures, test errors, or logcat exceptions, look 
 | Patched app crashes or detects tampering | Target app verifies APK signatures via libc or raw assembly syscalls | Re-patch with elevated signature bypass: `-l 2` (libc `__openat`) or `-l 3` (ARM64 raw `svc #0` instruction trampolines). |
 | `INSTALL_FAILED_VERSION_DOWNGRADE` | Installed target APK has higher `versionCode` than patched build | Run `lspatch.jar` with `--version-code <currentVersionCode + 1>`. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` on splits | Split APKs were signed with differing keys | Pass all split APKs together in a single `lspatch.jar` invocation so they share a key. |
-| `HOT_RELOAD_UNSUPPORTED` in target | Live hot reload requested while running in Integrated Mode | Hot reload is supported only in Manager Mode (`--manager`). Integrated mode bakes modules into APK assets statically. |
+| `HOT_RELOAD_UNSUPPORTED` in target | Live hot reload requested while running in Integrated Mode or module declares multiple entry classes | Hot reload requires Manager Mode (`--manager`) AND exactly one Java entry class in `java_init.list`. |
+| `io.github.libxposed.api.error.HookFailedError` | Fatal framework bug in ART hook engine or runtime hook table | Do NOT catch or provide fallback; this is a fatal framework error that must be reported to the LSPosed/LibXposed maintainers. |
 
 ---
 
